@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- These tags tell Android to treat this as a standalone App -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#111827">
+    
+    <!-- Virtual Manifest to force Chrome to see this as an App -->
+    <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"BLEDOM Pro","short_name":"BLEDOM","display":"standalone","background_color":"#111827","theme_color":"#111827","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>💡</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
     
-    <title>BLEDOM Pro</title>
+    <title>BLEDOM Pro V4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { -webkit-tap-highlight-color: transparent; }
@@ -23,7 +25,7 @@
 <body class="bg-gray-900 text-white h-screen overflow-hidden flex flex-col font-sans select-none">
 
     <!-- Top App Bar -->
-    <div class="bg-gray-950 px-6 py-4 border-b border-gray-800 flex justify-between items-center shadow-md">
+    <div class="bg-gray-950 px-6 py-4 border-b border-gray-800 flex justify-between items-center shadow-md z-10">
         <h1 class="text-xl font-bold flex items-center gap-2">
             <span>💡</span> BLEDOM Pro
         </h1>
@@ -32,13 +34,13 @@
         </button>
     </div>
 
-    <!-- Active Connections List -->
-    <div class="px-6 py-3 bg-gray-800/50 text-xs text-gray-400 font-mono flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-gray-800" id="deviceList">
-        No lights connected. Tap "+ Add Light"
+    <!-- Active Connections & Color Calibration List -->
+    <div class="px-6 py-3 bg-gray-800 text-sm flex flex-col gap-2 overflow-y-auto max-h-32 border-b border-gray-700" id="deviceList">
+        <span class="text-gray-400 text-xs italic">No lights connected. Tap "+ Add Light"</span>
     </div>
 
     <!-- Scrollable Main Content -->
-    <div class="flex-1 overflow-y-auto p-6 space-y-8 pb-20">
+    <div class="flex-1 overflow-y-auto p-6 space-y-6 pb-20">
         
         <!-- Global Power -->
         <div class="flex gap-4">
@@ -52,61 +54,59 @@
 
         <!-- Solid Color & DIY Presets -->
         <div class="bg-gray-800 rounded-3xl p-5 border border-gray-700 shadow-xl">
-            <h2 class="text-sm text-gray-400 font-bold mb-4 tracking-wide uppercase">Color & DIY Presets</h2>
+            <h2 class="text-sm text-gray-400 font-bold mb-4 tracking-wide uppercase">Sync Colors & DIY</h2>
             
             <div class="flex items-center justify-between gap-4">
                 <input type="color" id="mainColor" value="#ff0000" class="w-16 h-16 bg-transparent cursor-pointer shrink-0 shadow-inner rounded-full">
                 
                 <div class="flex-1 flex justify-between gap-2">
-                    <!-- DIY Buttons -->
                     <button class="diy-btn w-full aspect-square rounded-full border-2 border-dashed border-gray-500 flex items-center justify-center text-xs text-gray-400 font-bold hover:border-gray-300 transition-all" data-slot="1">1</button>
                     <button class="diy-btn w-full aspect-square rounded-full border-2 border-dashed border-gray-500 flex items-center justify-center text-xs text-gray-400 font-bold hover:border-gray-300 transition-all" data-slot="2">2</button>
                     <button class="diy-btn w-full aspect-square rounded-full border-2 border-dashed border-gray-500 flex items-center justify-center text-xs text-gray-400 font-bold hover:border-gray-300 transition-all" data-slot="3">3</button>
                 </div>
             </div>
-            <p class="text-[10px] text-gray-500 mt-3 text-center">Tap Color to pick. Long-press a DIY button to save current color.</p>
+            <p class="text-[10px] text-gray-500 mt-3 text-center">Tap Color to change both. Long-press a numbered button to save.</p>
         </div>
 
-        <!-- Sliders -->
+        <!-- Synchronized Sliders -->
         <div class="bg-gray-800 rounded-3xl p-5 border border-gray-700 shadow-xl space-y-5">
             <div>
-                <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 uppercase"><span>Brightness</span><span id="briVal">100%</span></div>
+                <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 uppercase"><span>Master Brightness</span><span id="briVal">100%</span></div>
                 <input type="range" id="briSlider" min="0" max="100" value="100" class="w-full h-3 bg-gray-900 rounded-lg appearance-none">
             </div>
             <div>
-                <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 uppercase"><span>Speed</span><span id="spdVal">50%</span></div>
+                <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 uppercase"><span>Sync Speed</span><span id="spdVal">50%</span></div>
                 <input type="range" id="spdSlider" min="0" max="100" value="50" class="w-full h-3 bg-gray-900 rounded-lg appearance-none">
             </div>
         </div>
 
-        <!-- Modes Grid -->
+        <!-- Synchronized Modes Grid -->
+        <h2 class="text-sm text-gray-400 font-bold mt-2 tracking-wide uppercase px-2">Synchronized Effects</h2>
         <div class="grid grid-cols-2 gap-4">
-            <button onclick="sendToAll([0x7e, 0x00, 0x03, 0x8a, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
+            <button onclick="syncEffect([0x7e, 0x00, 0x03, 0x8a, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
                 <div class="h-2 w-full rounded-full bg-gradient-to-r from-red-500 via-green-500 to-blue-500 mb-2"></div>
                 <span class="font-bold text-sm">Rainbow Fade</span>
             </button>
-            <button onclick="sendToAll([0x7e, 0x00, 0x03, 0x87, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
+            <button onclick="syncEffect([0x7e, 0x00, 0x03, 0x87, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
                 <div class="h-2 w-full rounded-full bg-gradient-to-r from-red-500 via-yellow-500 to-red-500 mb-2"></div>
                 <span class="font-bold text-sm">Color Jump</span>
             </button>
-            <button onclick="sendToAll([0x7e, 0x00, 0x03, 0x81, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
+            <button onclick="syncEffect([0x7e, 0x00, 0x03, 0x81, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
                 <div class="h-2 w-full rounded-full bg-gradient-to-r from-white via-gray-800 to-white mb-2"></div>
                 <span class="font-bold text-sm">White Strobe</span>
             </button>
-            <button onclick="sendToAll([0x7e, 0x00, 0x03, 0x8f, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
+            <button onclick="syncEffect([0x7e, 0x00, 0x03, 0x8f, 0x03, 0x00, 0x00, 0x00, 0xef])" class="bg-gray-800 border border-gray-700 p-4 rounded-2xl active:scale-95 transition-all shadow-lg text-left">
                 <div class="h-2 w-full rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-blue-500 mb-2"></div>
                 <span class="font-bold text-sm">Cyan Fade</span>
             </button>
         </div>
-
     </div>
 
-    <!-- Debug Log hidden by default, tap status text to show -->
-    <div id="debugMenu" class="hidden absolute bottom-0 left-0 right-0 bg-black/90 p-4 border-t border-gray-700 h-48 overflow-y-auto text-[10px] font-mono text-green-400 z-50"></div>
+    <!-- Debug Menu -->
+    <div id="debugMenu" class="hidden absolute bottom-0 left-0 right-0 bg-black/95 p-4 border-t border-gray-700 h-48 overflow-y-auto text-[10px] font-mono text-green-400 z-50"></div>
 
     <script>
-        // --- LESSON 1: Arrays vs Variables ---
-        // Instead of holding ONE device, we use an Array [] to hold many.
+        // Array to hold multiple connected lights AND their specific color formats
         let connectedLights = []; 
 
         const BLE_PROFILES = [
@@ -117,17 +117,16 @@
 
         const debugMenu = document.getElementById('debugMenu');
         function log(msg) { debugMenu.innerHTML += `> ${msg}<br>`; debugMenu.scrollTop = debugMenu.scrollHeight; }
+        document.querySelector('h1').addEventListener('dblclick', () => debugMenu.classList.toggle('hidden'));
 
-        // --- LESSON 2: The Multi-Connection Engine ---
+        // --- Connection Engine ---
         async function connectNewDevice() {
             try {
-                // 1. Scan for devices
                 const device = await navigator.bluetooth.requestDevice({
                     acceptAllDevices: true,
                     optionalServices: [0xfff0, 0xffe5, 0xffe0]
                 });
 
-                // Prevent connecting to the same light twice
                 if (connectedLights.find(l => l.device.id === device.id)) {
                     alert("This light is already connected!");
                     return;
@@ -136,7 +135,6 @@
                 log(`Connecting to ${device.name}...`);
                 const server = await device.gatt.connect();
                 
-                // Find the right communication channel (characteristic)
                 let characteristic = null;
                 for (let profile of BLE_PROFILES) {
                     try {
@@ -146,17 +144,22 @@
                     } catch(e) {}
                 }
 
-                if (!characteristic) throw new Error("Could not find RGB controller inside this Bluetooth device.");
+                if (!characteristic) throw new Error("Could not find RGB controller.");
 
-                // 2. Save it to our Array!
+                // Save device with a default "RGB" format. 
+                // We save it to localStorage so it remembers the format next time you connect!
+                let savedFormat = localStorage.getItem(`format_${device.id}`) || 'RGB';
+
                 const lightObj = {
+                    id: device.id,
                     device: device,
                     characteristic: characteristic,
-                    name: device.name || "Unknown Light"
+                    name: device.name || "Unknown",
+                    format: savedFormat 
                 };
+                
                 connectedLights.push(lightObj);
                 
-                // Handle disconnections gracefully
                 device.addEventListener('gattserverdisconnected', () => {
                     connectedLights = connectedLights.filter(l => l.device.id !== device.id);
                     updateDeviceList();
@@ -167,43 +170,111 @@
 
             } catch (error) {
                 log(`Error: ${error.message}`);
-                console.error(error);
             }
         }
 
-        // --- LESSON 3: The "Loop" (Sending to all at once) ---
-        async function sendToAll(hexArray) {
-            if (connectedLights.length === 0) return;
-            
-            const data = new Uint8Array(hexArray);
-            
-            // This loop says "For every light in my array, do this:"
-            for (let light of connectedLights) {
-                try {
-                    if (light.characteristic.properties.writeWithoutResponse) {
-                        await light.characteristic.writeValueWithoutResponse(data);
-                    } else {
-                        await light.characteristic.writeValue(data);
-                    }
-                } catch (e) { log(`Failed to send to ${light.name}`); }
-            }
-        }
-
+        // --- Update UI with Color Calibration Dropdowns ---
         function updateDeviceList() {
             const list = document.getElementById('deviceList');
             if (connectedLights.length === 0) {
-                list.innerHTML = 'No lights connected. Tap "+ Add Light"';
+                list.innerHTML = '<span class="text-gray-400 text-xs italic">No lights connected. Tap "+ Add Light"</span>';
                 return;
             }
-            list.innerHTML = '<span class="text-green-400">🟢 Connected:</span> ' + connectedLights.map(l => l.name).join(' <span class="text-gray-600">|</span> ');
+            
+            list.innerHTML = '';
+            connectedLights.forEach((light, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center bg-gray-900 rounded p-2';
+                
+                // Dropdown to fix colors if they are wired backward (BLEDOM vs BLEDDM)
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-green-400 text-xs">🟢</span>
+                        <span class="font-bold text-gray-200">${light.name}</span>
+                    </div>
+                    <select class="bg-gray-800 text-xs border border-gray-600 rounded px-2 py-1 text-gray-300 format-select" data-id="${light.id}">
+                        <option value="RGB" ${light.format === 'RGB' ? 'selected' : ''}>Standard (RGB)</option>
+                        <option value="GRB" ${light.format === 'GRB' ? 'selected' : ''}>Fix: Green/Red swapped (GRB)</option>
+                        <option value="BRG" ${light.format === 'BRG' ? 'selected' : ''}>Fix: Blue/Red swapped (BRG)</option>
+                        <option value="RBG" ${light.format === 'RBG' ? 'selected' : ''}>Fix: Blue/Green swapped (RBG)</option>
+                    </select>
+                `;
+                list.appendChild(row);
+            });
+
+            // Add event listeners to save format changes
+            document.querySelectorAll('.format-select').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const newFormat = e.target.value;
+                    const light = connectedLights.find(l => l.id === id);
+                    if (light) {
+                        light.format = newFormat;
+                        localStorage.setItem(`format_${id}`, newFormat); // Remember for next time
+                        
+                        // Flash current color to test the fix immediately
+                        document.getElementById('mainColor').dispatchEvent(new Event('input')); 
+                    }
+                });
+            });
         }
 
         document.getElementById('addDeviceBtn').addEventListener('click', connectNewDevice);
 
+        // --- THE MAGIC: Color Calibration Engine ---
+        function applyColorCorrection(hexArray, format) {
+            // Check if this is a SET COLOR command (Hex position 2 is 0x05)
+            if (hexArray.length === 9 && hexArray[2] === 0x05) {
+                let r = hexArray[4];
+                let g = hexArray[5];
+                let b = hexArray[6];
+                let corrected = [...hexArray]; // Copy the array
+                
+                // Swap the Hex codes based on what the user selected!
+                if (format === 'GRB') { corrected[4]=g; corrected[5]=r; corrected[6]=b; }
+                else if (format === 'BRG') { corrected[4]=b; corrected[5]=r; corrected[6]=g; }
+                else if (format === 'RBG') { corrected[4]=r; corrected[5]=b; corrected[6]=g; }
+                
+                return corrected;
+            }
+            return hexArray; // If it's not a color command, return as normal
+        }
+
+        // --- THE MAGIC: Promise.all() for Perfect Sync ---
+        async function sendToAll(hexArray) {
+            if (connectedLights.length === 0) return;
+            
+            // Map creates an array of "Promises" (Tasks that are about to happen)
+            const tasks = connectedLights.map(light => {
+                let finalHex = applyColorCorrection(hexArray, light.format);
+                const data = new Uint8Array(finalHex);
+                
+                if (light.characteristic.properties.writeWithoutResponse) {
+                    return light.characteristic.writeValueWithoutResponse(data);
+                } else {
+                    return light.characteristic.writeValue(data);
+                }
+            });
+
+            try {
+                // Promise.all fires every task in the array at the EXACT same millisecond.
+                await Promise.all(tasks);
+            } catch (e) { log(`Sync error: ${e.message}`); }
+        }
+
+        // Special function to ensure effects (like Rainbow) start from a synced baseline
+        async function syncEffect(effectHex) {
+            // Step 1: Force them to the same speed first
+            const speedVal = parseInt(document.getElementById('spdSlider').value);
+            await sendToAll([0x7e, 0x00, 0x02, speedVal, 0x00, 0x00, 0x00, 0x00, 0xef]);
+            
+            // Step 2: Fire the effect command instantly together
+            await sendToAll(effectHex);
+        }
+
         // --- Input Handling ---
         let debounceTimer;
         
-        // Color Picker
         document.getElementById('mainColor').addEventListener('input', (e) => {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
@@ -212,16 +283,15 @@
                 const g = parseInt(hex.substring(3, 5), 16);
                 const b = parseInt(hex.substring(5, 7), 16);
                 sendToAll([0x7e, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xef]);
-            }, 100); // Super fast 100ms response time
+            }, 50); 
         });
 
-        // Sliders
         document.getElementById('briSlider').addEventListener('input', (e) => {
             clearTimeout(debounceTimer);
             document.getElementById('briVal').innerText = `${e.target.value}%`;
             debounceTimer = setTimeout(() => {
                 sendToAll([0x7e, 0x00, 0x01, parseInt(e.target.value), 0x00, 0x00, 0x00, 0x00, 0xef]);
-            }, 150);
+            }, 100);
         });
 
         document.getElementById('spdSlider').addEventListener('input', (e) => {
@@ -229,14 +299,13 @@
             document.getElementById('spdVal').innerText = `${e.target.value}%`;
             debounceTimer = setTimeout(() => {
                 sendToAll([0x7e, 0x00, 0x02, parseInt(e.target.value), 0x00, 0x00, 0x00, 0x00, 0xef]);
-            }, 150);
+            }, 100);
         });
 
-        // --- LESSON 4: Saving data (DIY Presets) ---
+        // --- DIY Presets ---
         const diyBtns = document.querySelectorAll('.diy-btn');
         const colorPicker = document.getElementById('mainColor');
 
-        // Load saved colors when app opens
         diyBtns.forEach(btn => {
             const slot = btn.dataset.slot;
             const savedColor = localStorage.getItem(`diy_color_${slot}`);
@@ -247,40 +316,28 @@
             }
 
             let pressTimer;
-
-            // Long Press (Save Color)
             btn.addEventListener('touchstart', (e) => {
                 pressTimer = setTimeout(() => {
                     const currentColor = colorPicker.value;
-                    localStorage.setItem(`diy_color_${slot}`, currentColor); // Save to phone memory
+                    localStorage.setItem(`diy_color_${slot}`, currentColor); 
                     btn.style.backgroundColor = currentColor;
                     btn.style.borderStyle = 'solid';
                     btn.innerText = '';
-                    // Vibrate phone to confirm save
                     if (navigator.vibrate) navigator.vibrate(50);
-                }, 800); // 800ms hold time
+                }, 800); 
             });
 
             btn.addEventListener('touchend', () => clearTimeout(pressTimer));
 
-            // Short Tap (Use Color)
             btn.addEventListener('click', () => {
                 const savedColor = localStorage.getItem(`diy_color_${slot}`);
                 if (savedColor) {
                     colorPicker.value = savedColor;
-                    // Trigger the input event to send the color to the lights
                     colorPicker.dispatchEvent(new Event('input'));
                 }
             });
         });
-
-        // Secret double tap on the header to show debug logs
-        document.querySelector('h1').addEventListener('dblclick', () => {
-            debugMenu.classList.toggle('hidden');
-        });
-
     </script>
 </body>
 </html>
-
 
